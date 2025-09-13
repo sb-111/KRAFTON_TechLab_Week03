@@ -34,6 +34,7 @@ struct FVertexPosColor4
 {
 	float x, y, z, w;       // Position (float4) - w 추가
 	float r, g, b, a;       // Color (float4)
+	float u, v;
 
 	// 변환 함수
 	static TArray<FVertexPosColor4> ConvertVertexData(const FVertexPosColor* oldVertices, int32 count)
@@ -57,6 +58,9 @@ struct FVertexPosColor4
 			newVertex.b = oldVertices[i].b;
 			newVertex.a = oldVertices[i].a;
 
+			newVertex.u = 0.0f;
+			newVertex.v = 0.0f;
+
 			newVertices.push_back(newVertex);
 		}
 
@@ -67,8 +71,8 @@ struct FVertexPosColor4
 	{
 		return {x, y, z};
 	}
-
 };
+
 
 
 
