@@ -3,9 +3,20 @@
 #include "UObject.h"
 
 IMPLEMENT_UCLASS(UClass, UObject)
+
+UClass::UClass()
+	: UObject(FName("UClass"))
+{
+}
+
+UClass::UClass(const FString& TypeName)
+    : UObject(FName(TypeName))
+{
+}
+
 UClass* UClass::RegisterToFactory(const FString& typeName, const TFunction<UObject* ()>& createFunction, const FString& superClassTypeName)
 {
-	TUniquePtr<UClass> classType = MakeUnique<UClass>();
+	TUniquePtr<UClass> classType = MakeUnique<UClass>(typeName);
 
 	classType->typeId = registeredCount++;
 	classType->className = typeName;

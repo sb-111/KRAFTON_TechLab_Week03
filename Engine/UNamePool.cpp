@@ -16,7 +16,7 @@ FNameEntry::FNameEntry(const FString& InString, int32 InComparisonIndex)
 
 UNamePool& UNamePool::GetInstance()
 {
-    static UNamePool Instance; // thread-safe (C++11 이상)
+    static UNamePool Instance;
     return Instance;
 }
 
@@ -69,10 +69,8 @@ const FString& UNamePool::GetString(int32 DisplayIndex) const
     {
         return Entries[DisplayIndex].String;
     }
-
-    static const FString NoneString("None");
     
-    return NoneString;
+	return FName::GetNone().ToString(); // 유효하지 않은 인덱스에 대해 "None" 반환
 }
 
 void UNamePool::LogDebugState() const
@@ -123,5 +121,11 @@ bool FName::operator!=(const FName& Other) const
 const FString& FName::ToString() const
 {
     return UNamePool::GetInstance().GetString(DisplayIndex);
+}
+
+FName FName::GetNone()
+{
+    static FName NoneName("None");
+	return NoneName;
 }
 

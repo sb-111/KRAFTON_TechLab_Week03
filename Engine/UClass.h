@@ -22,6 +22,9 @@ private:
 	TFunction<UObject*()> createFunction;
 	bool processed = false;
 public:
+	UClass();
+	explicit UClass(const FString& TypeName);
+
 	static UClass* RegisterToFactory(const FString& typeName, 
 		const TFunction<UObject* ()>& createFunction, const FString& superClassTypeName);
 

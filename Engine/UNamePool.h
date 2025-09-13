@@ -3,6 +3,7 @@
 // FName은 문자열을 효율적으로 비교하고 저장하기 위한 구조체
 struct FName
 {
+	FName() = default;
     FName(const char* InString);
     FName(const FString& InString);
 	
@@ -11,6 +12,9 @@ struct FName
 	bool operator!=(const FName&) const;
 	
 	const FString& ToString() const;
+
+    // "None" 이름 반환
+	static FName GetNone(); 
 
     int32 DisplayIndex; // 비교 시엔 ComparisonIndex 사용
     int32 ComparisonIndex; // 실제 문자열이 필요할 때만 DisplayIndex 사용

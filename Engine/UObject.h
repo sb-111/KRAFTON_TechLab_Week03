@@ -2,6 +2,7 @@
 #include "UEngineStatics.h"
 #include "TArray.h"
 #include "ISerializable.h"
+#include "UNamePool.h"
 #include <type_traits>
 
 // Forward declaration으로 순환 종속성 해결
@@ -57,35 +58,14 @@ public:
     uint32 UUID;
     uint32 InternalIndex;
 
-    UObject()
-    {
-        UUID = UEngineStatics::GenUUID();
+    // TODO: 이름은 자신의 Outer 내에서만 고유함이 보장 
+    // UObject* Outer;
+    
+	// 객체를 식별하는 고유한 이름
+    FName Name;
 
-        // 방법 1: 빠른 추가 - 재사용 인덱스 우선 사용
-        if (!FreeIndices.empty())
-        {
-            // 삭제된 슬롯 재사용 (O(1))
-            InternalIndex = FreeIndices.back();
-            FreeIndices.pop_back();
-            GUObjectArray[InternalIndex] = this;
-        }
-        else
-        {
-            // 새 슬롯 할당 (O(1) amortized)
-            InternalIndex = NextFreshIndex++;
-            GUObjectArray.push_back(this);
-        }
-    }
-
-    virtual ~UObject()
-    {
-        // 방법 1: 빠른 삭제 - nullptr 마킹 + 인덱스 재사용 큐에 추가
-        if (InternalIndex < GUObjectArray.size() && GUObjectArray[InternalIndex] == this)
-        {
-            GUObjectArray[InternalIndex] = nullptr;  // O(1)
-            FreeIndices.push_back(InternalIndex);    // O(1)
-        }
-    }
+    UObject(FName InName = FName::GetNone());
+    virtual ~UObject();
 
     virtual bool CountOnInspector() {
         return false;
@@ -148,4 +128,11 @@ public:
     {
         FreeIndices.clear();
     }
+
+private:
+    //고유한 이름을 만든다
+    FName MakeUniqueObjectName(FName BaseName);
+
+    // 이름이 사용 중인지 확인
+    static bool IsNameTaken(FName NameToCheck);
 };
