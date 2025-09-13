@@ -46,6 +46,9 @@
     <Filter Include="Utils\PCH">
       <UniqueIdentifier>{48e8ced0-0377-42e8-bc6f-fd2d07d3474f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Core\Texture">
+      <UniqueIdentifier>{c4b527d2-6fe9-4326-a954-88aba4220b51}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ImGui\imgui.cpp">
@@ -177,6 +180,9 @@
     </ClCompile>
     <ClCompile Include="VerticesInfo.cpp">
       <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="UTexture.cpp">
+      <Filter>Engine\Core\Texture</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -329,6 +335,9 @@
     </ClInclude>
     <ClInclude Include="TArray.h">
       <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="UTexture.h">
+      <Filter>Engine\Core\Texture</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
