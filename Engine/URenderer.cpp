@@ -125,7 +125,8 @@ bool URenderer::CreateShader()
 	// Create input layout
 	D3D11_INPUT_ELEMENT_DESC inputElements[] = {
 		{ "POSITION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{ "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 16, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+		{ "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 16, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, 16 + 16, D3D11_INPUT_PER_VERTEX_DATA, 0},
 	};
 
 
@@ -172,8 +173,42 @@ bool URenderer::CreateShader()
 	hr = device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(),
 		nullptr, &pixelShader);
 	SAFE_RELEASE(psBlob);
+	if (!CheckResult(hr, "CreateVertexColorPixelShader"))
+	{
+		return false;
+	}
 
-	return CheckResult(hr, "CreatePixelShader");
+	// Create Pixel Shader for texture
+	hr = D3DCompileFromFile(
+		L"TexturePS.ps",
+		nullptr,
+		nullptr,
+		"main",
+		"ps_5_0",
+		0,
+		0,
+		&psBlob,
+		&errorBlob
+	);
+	if (FAILED(hr))
+	{
+		if (errorBlob)
+		{
+			OutputDebugStringA("Texture Pixel Shader Compile Error:\n");
+			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+			SAFE_RELEASE(errorBlob);
+		}
+		else
+		{
+			OutputDebugStringA("Failed to load pixel shader file : TexturePS.ps\n");
+		}
+		return false;
+	}
+	hr = device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(),
+		nullptr, &texturePixelShader);
+	SAFE_RELEASE(psBlob);
+
+	return CheckResult(hr, "CreateTexturePixelShader");
 }
 
 bool URenderer::CreateRasterizerState()
