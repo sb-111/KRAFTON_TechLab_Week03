@@ -73,6 +73,15 @@ struct FVertexPosColor4
 	}
 };
 
+struct FVertexPosTexCoord 
+{
+	float x, y, z;
+	float u, v;
+};
+struct FVertexPos
+{
+	float x, y, z;
+};
 
 
 
