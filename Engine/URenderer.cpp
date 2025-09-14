@@ -14,9 +14,9 @@ URenderer::URenderer()
 	, swapChain(nullptr)
 	, renderTargetView(nullptr)
 	, depthStencilView(nullptr)
-	, vertexShader(nullptr)
+	/*, vertexShader(nullptr)
 	, pixelShader(nullptr)
-	, inputLayout(nullptr)
+	, inputLayout(nullptr)*/
 	, constantBuffer(nullptr)
 	, rasterizerState(nullptr)
 	, hWnd(nullptr)
@@ -84,131 +84,208 @@ bool URenderer::CreateShader()
 {
 	// Load vertex shader from file
 	ID3DBlob* vsBlob = nullptr;
-	ID3DBlob* errorBlob = nullptr;
-
-	HRESULT hr = D3DCompileFromFile(
-		L"ShaderW0.vs",           // 파일 경로
-		nullptr,                  // 매크로 정의
-		nullptr,                  // Include 핸들러
-		"main",                   // 진입점 함수명
-		"vs_5_0",                 // 셰이더 모델
-		0,                        // 컴파일 플래그
-		0,                        // 효과 플래그
-		&vsBlob,                  // 컴파일된 셰이더
-		&errorBlob                // 에러 메시지
-	);
-
-	if (FAILED(hr))
-	{
-		if (errorBlob)
-		{
-			OutputDebugStringA("Vertex Shader Compile Error:\n");
-			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
-			SAFE_RELEASE(errorBlob);
-		}
-		else
-		{
-			OutputDebugStringA("Failed to load vertex shader file: ShaderW0.vs\n");
-		}
-		return false;
-	}
-
-	// Create vertex shader
-	hr = device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(),
-		nullptr, &vertexShader);
-	if (!CheckResult(hr, "CreateVertexShader"))
-	{
-		SAFE_RELEASE(vsBlob);
-		return false;
-	}
-
-	// Create input layout
-	D3D11_INPUT_ELEMENT_DESC inputElements[] = {
-		{ "POSITION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{ "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 16, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, 16 + 16, D3D11_INPUT_PER_VERTEX_DATA, 0},
-	};
-
-
-	hr = device->CreateInputLayout(inputElements, ARRAYSIZE(inputElements),
-		vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(),
-		&inputLayout);
-	SAFE_RELEASE(vsBlob);
-
-	if (!CheckResult(hr, "CreateInputLayout"))
-	{
-		return false;
-	}
-
-	// Load pixel shader from file
 	ID3DBlob* psBlob = nullptr;
-	hr = D3DCompileFromFile(
-		L"ShaderW0.ps",           // 파일 경로
-		nullptr,                  // 매크로 정의
-		nullptr,                  // Include 핸들러
-		"main",                   // 진입점 함수명
-		"ps_5_0",                 // 셰이더 모델
-		0,                        // 컴파일 플래그
-		0,                        // 효과 플래그
-		&psBlob,                  // 컴파일된 셰이더
-		&errorBlob                // 에러 메시지
-	);
+	ID3DBlob* errorBlob = nullptr;
+	HRESULT hr;
 
-	if (FAILED(hr))
+	// --- 1. 기본(Default) 셰이더 및 레이아웃 생성 ---
 	{
-		if (errorBlob)
+		// 1-1. 버텍스 셰이더 컴파일
+		// 파일 경로
+		// 매크로 정의
+		// Include 핸들러
+		// 진입점 함수명
+		// 셰이더 모델
+		// 컴파일 플래그
+		// 효과 플래그
+		// 컴파일된 셰이더
+		// 에러 메시지
+		hr = D3DCompileFromFile(L"ShaderW0.vs", nullptr, nullptr, "main", "vs_5_0", 0, 0, &vsBlob, &errorBlob);
+		if (FAILED(hr))
 		{
-			OutputDebugStringA("Pixel Shader Compile Error:\n");
-			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
-			SAFE_RELEASE(errorBlob);
+			if (errorBlob)
+			{
+				OutputDebugStringA("Default Vertex Shader Compile Error:\n");
+				OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+				SAFE_RELEASE(errorBlob);
+			}
+			else { OutputDebugStringA("Failed to find ShaderW0.vs\n"); }
+			return false;
 		}
-		else
-		{
-			OutputDebugStringA("Failed to load pixel shader file: ShaderW0.ps\n");
-		}
-		return false;
-	}
 
-	// Create pixel shader
-	hr = device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(),
-		nullptr, &pixelShader);
-	SAFE_RELEASE(psBlob);
-	if (!CheckResult(hr, "CreateVertexColorPixelShader"))
+		// 버텍스 셰이더 객체 생성 및 TMap에 저장
+		ID3D11VertexShader* vs = nullptr;
+		hr = device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, &vs);
+		if (!CheckResult(hr, "CreateVertexShader"))
+		{
+			SAFE_RELEASE(vsBlob);
+			return false;
+		}
+		VertexShaders["Default"] = vs;
+
+		// 입력 레이아웃 생성 및 TMap에 저장
+		D3D11_INPUT_ELEMENT_DESC defaultLayoutDesc[] = {
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 16, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, 32, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		};
+		ID3D11InputLayout* layout = nullptr;
+		hr = device->CreateInputLayout(defaultLayoutDesc, ARRAYSIZE(defaultLayoutDesc), vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), &layout);
+		if (!CheckResult(hr, "CreateInputLayout (Default)"))
+		{
+			SAFE_RELEASE(vsBlob);
+			return false;
+		}
+		InputLayouts["Default"] = layout;
+		SAFE_RELEASE(vsBlob); // VS와 Layout 생성을 마쳤으므로 Blob 해제
+
+		// 정점 색상용 픽셀 셰이더 컴파일 및 TMap에 저장
+		hr = D3DCompileFromFile(L"ShaderW0.ps", nullptr, nullptr, "main", "ps_5_0", 0, 0, &psBlob, &errorBlob);
+		if (FAILED(hr))
+		{
+			if (errorBlob) {
+				OutputDebugStringA("Default Pixel Shader Compile Error:\n");
+				OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+				SAFE_RELEASE(errorBlob);
+			}
+			else { OutputDebugStringA("Failed to find ShaderW0.ps\n"); }
+			return false;
+		}
+		ID3D11PixelShader* ps = nullptr;
+		hr = device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &ps);
+		if (!CheckResult(hr, "CreatePixelShader"))
+		{
+			SAFE_RELEASE(psBlob);
+			return false;
+		}
+		PixelShaders["Default"] = ps;
+		SAFE_RELEASE(psBlob);
+	}
+	// 2. 폰트(Font) 셰이더 및 레이아웃 생성
 	{
-		return false;
-	}
+		// Font 버텍스 셰이더 컴파일 및 TMap에 저장
+		hr = D3DCompileFromFile(L"ShaderFont.vs", nullptr, nullptr, "main", "vs_5_0", 0, 0, &vsBlob, &errorBlob);
+		if (FAILED(hr))
+		{
+			if (errorBlob)
+			{
+				OutputDebugStringA("Font Vertex Shader Compile Error:\n");
+				OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+				SAFE_RELEASE(errorBlob);
+			}
+			else { OutputDebugStringA("Failed to find ShaderFont.vs\n"); }
+			return false;
+		}
 
-	// Create Pixel Shader for texture
-	hr = D3DCompileFromFile(
-		L"TexturePS.ps",
-		nullptr,
-		nullptr,
-		"main",
-		"ps_5_0",
-		0,
-		0,
-		&psBlob,
-		&errorBlob
-	);
-	if (FAILED(hr))
+		ID3D11VertexShader* vs = nullptr;
+		hr = device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, &vs);
+		if (!CheckResult(hr, "CreateVertexShader (Font)"))
+		{
+			SAFE_RELEASE(vsBlob);
+			return false;
+		}
+		VertexShaders["Font"] = vs;
+
+		// Font 입력 레이아웃 생성 및 TMap에 저장
+		D3D11_INPUT_ELEMENT_DESC fontLayoutDesc[] = {
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,    0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		};
+		ID3D11InputLayout* layout = nullptr;
+		hr = device->CreateInputLayout(fontLayoutDesc, ARRAYSIZE(fontLayoutDesc), vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), &layout);
+		if (!CheckResult(hr, "CreateInputLayout (Font)"))
+		{
+			SAFE_RELEASE(vsBlob);
+			return false;
+		}
+		InputLayouts["Font"] = layout;
+		SAFE_RELEASE(vsBlob); // Blob 해제
+
+		// 폰트 픽셀 셰이더 컴파일 및 TMap에 저장
+		hr = D3DCompileFromFile(L"ShaderFont.ps", nullptr, nullptr, "main", "ps_5_0", 0, 0, &psBlob, &errorBlob);
+		if (FAILED(hr))
+		{
+			if (errorBlob) {
+				OutputDebugStringA("Font Pixel Shader Compile Error:\n");
+				OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+				SAFE_RELEASE(errorBlob);
+			}
+			else { OutputDebugStringA("Failed to find ShaderFont.ps\n"); }
+			return false;
+		}
+		ID3D11PixelShader* ps = nullptr;
+		hr = device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &ps);
+		if (!CheckResult(hr, "CreatePixelShader (Font)"))
+		{
+			SAFE_RELEASE(psBlob);
+			return false;
+		}
+		PixelShaders["Font"] = ps;
+		SAFE_RELEASE(psBlob);
+	}
+	// 3. 라인(Line) 셰이더 및 레이아웃 생성 ---
 	{
-		if (errorBlob)
+		// 라인 버텍스 셰이더 컴파일 및 TMap에 저장
+		hr = D3DCompileFromFile(L"ShaderLine.vs", nullptr, nullptr, "main", "vs_5_0", 0, 0, &vsBlob, &errorBlob);
+		if (FAILED(hr))
 		{
-			OutputDebugStringA("Texture Pixel Shader Compile Error:\n");
-			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
-			SAFE_RELEASE(errorBlob);
+			if (errorBlob)
+			{
+				OutputDebugStringA("Line Vertex Shader Compile Error:\n");
+				OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+				SAFE_RELEASE(errorBlob);
+			}
+			else { OutputDebugStringA("Failed to find ShaderLine.vs\n"); }
+			return false;
 		}
-		else
-		{
-			OutputDebugStringA("Failed to load pixel shader file : TexturePS.ps\n");
-		}
-		return false;
-	}
-	hr = device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(),
-		nullptr, &texturePixelShader);
-	SAFE_RELEASE(psBlob);
 
-	return CheckResult(hr, "CreateTexturePixelShader");
+		// 라인 버텍스 셰이더 객체 생성 및 TMap에 저장
+		ID3D11VertexShader* vs = nullptr;
+		hr = device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, &vs);
+		if (!CheckResult(hr, "CreateVertexShader (Line)"))
+		{
+			SAFE_RELEASE(vsBlob);
+			return false;
+		}
+		VertexShaders["Line"] = vs;
+
+		// 라인 입력 레이아웃 생성 및 TMap에 저장
+		D3D11_INPUT_ELEMENT_DESC lineLayoutDesc[] = {
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		};
+		ID3D11InputLayout* layout = nullptr;
+		hr = device->CreateInputLayout(lineLayoutDesc, ARRAYSIZE(lineLayoutDesc), vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), &layout);
+		if (!CheckResult(hr, "CreateInputLayout (Line)"))
+		{
+			SAFE_RELEASE(vsBlob);
+			return false;
+		}
+		InputLayouts["Line"] = layout;
+		SAFE_RELEASE(vsBlob); // Blob 해제
+
+		// 라인 픽셀 셰이더 컴파일 및 TMap에 저장
+		hr = D3DCompileFromFile(L"ShaderLine.ps", nullptr, nullptr, "main", "ps_5_0", 0, 0, &psBlob, &errorBlob);
+		if (FAILED(hr))
+		{
+			if (errorBlob) {
+				OutputDebugStringA("Line Pixel Shader Compile Error:\n");
+				OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+				SAFE_RELEASE(errorBlob);
+			}
+			else { OutputDebugStringA("Failed to find ShaderLine.ps\n"); }
+			return false;
+		}
+		ID3D11PixelShader* ps = nullptr;
+		hr = device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &ps);
+		if (!CheckResult(hr, "CreatePixelShader (Line)"))
+		{
+			SAFE_RELEASE(psBlob);
+			return false;
+		}
+		PixelShaders["Line"] = ps;
+		SAFE_RELEASE(psBlob);
+	}
+	return true;
 }
 
 bool URenderer::CreateRasterizerState()
@@ -326,9 +403,19 @@ void URenderer::Release()
 
 void URenderer::ReleaseShader()
 {
-	SAFE_RELEASE(inputLayout);
+
+	/*SAFE_RELEASE(inputLayout);
 	SAFE_RELEASE(pixelShader);
-	SAFE_RELEASE(vertexShader);
+	SAFE_RELEASE(vertexShader);*/
+
+	for (auto& pair : InputLayouts) { SAFE_RELEASE(pair.second); }
+	InputLayouts.clear();
+
+	for (auto& pair : PixelShaders) { SAFE_RELEASE(pair.second); }
+	PixelShaders.clear();
+
+	for (auto& pair : VertexShaders) { SAFE_RELEASE(pair.second); }
+	VertexShaders.clear();
 }
 
 void URenderer::ReleaseConstantBuffer()
@@ -480,12 +567,12 @@ void URenderer::PrepareShader()
 	if (!deviceContext)
 		return;
 
-	// Set shaders
-	deviceContext->VSSetShader(vertexShader, nullptr, 0);
-	deviceContext->PSSetShader(pixelShader, nullptr, 0);
+	//// Set shaders
+	//deviceContext->VSSetShader(vertexShader, nullptr, 0);
+	//deviceContext->PSSetShader(pixelShader, nullptr, 0);
 
-	// Set input layout
-	deviceContext->IASetInputLayout(inputLayout);
+	//// Set input layout
+	//deviceContext->IASetInputLayout(inputLayout);
 
 	// Set primitive topology (default to triangle list)
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -545,10 +632,16 @@ void URenderer::Draw(UINT vertexCount, UINT startVertexLocation)
 	}
 }
 
-void URenderer::DrawMesh(UMesh* mesh)
+void URenderer::DrawMesh(UMesh* mesh, const FString& layoutKey, const FString& vsKey, const FString& psKey)
 {
 	if (!mesh || !mesh->IsInitialized())
 		return;
+	
+	// 상태변경
+	deviceContext->IASetInputLayout(InputLayouts[layoutKey]);
+	deviceContext->VSSetShader(VertexShaders[vsKey], nullptr, 0);
+	deviceContext->PSSetShader(PixelShaders[psKey],  nullptr, 0);
+
 
 	// 인덱스 버퍼도 가지고 있으면 아래 방식으로 Draw
 	if (mesh->NumIndices > 0)
@@ -642,6 +735,21 @@ void URenderer::SetTexture(ID3D11ShaderResourceView* srv, UINT slot)
 	}
 }
 
+ID3D11VertexShader* URenderer::GetVertexShader(const FString& name)
+{
+	return VertexShaders.count(name) ? VertexShaders[name] : nullptr;
+}
+
+ID3D11PixelShader* URenderer::GetPixelShader(const FString& name)
+{
+	return PixelShaders.count(name) ? PixelShaders[name] : nullptr;
+}
+
+ID3D11InputLayout* URenderer::GetInputLayout(const FString& name)
+{
+	InputLayouts.count(name) ? InputLayouts[name] : nullptr;
+}
+
 bool URenderer::ResizeBuffers(int32 width, int32 height)
 {
 	if (!swapChain || width <= 0 || height <= 0)
@@ -675,6 +783,8 @@ bool URenderer::ResizeBuffers(int32 width, int32 height)
 	// Update viewport
 	return SetupViewport(width, height);
 }
+
+
 
 bool URenderer::CheckDeviceState()
 {

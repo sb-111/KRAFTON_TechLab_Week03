@@ -2,6 +2,7 @@
 #include "ISerializable.h"
 #include "TArray.h"
 #include "UMeshManager.h"
+#include "UTextureManager.h"
 #include "USceneManager.h"
 #include "json.hpp"
 #include "UGizmoManager.h"
@@ -22,6 +23,7 @@ protected:
 	// Reference from outside
 	URenderer* renderer;
 	UMeshManager* meshManager;
+	UTextureManager* textureManager;
 	UInputManager* inputManager;
 	//URaycastManager* RaycastManager;
 	//UGizmoManager* GizmoManager;
@@ -34,7 +36,7 @@ protected:
 public:
 	UScene();
 	virtual ~UScene();
-	virtual bool Initialize(URenderer* r, UMeshManager* mm, UInputManager* im = nullptr);
+	virtual bool Initialize(URenderer* r, UMeshManager* mm, UTextureManager* tm, UInputManager* im = nullptr);
 
 	virtual void Render();
 	virtual void Update(float deltaTime);

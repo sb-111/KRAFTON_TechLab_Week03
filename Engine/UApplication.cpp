@@ -79,6 +79,12 @@ bool UApplication::Initialize(HINSTANCE hInstance, const std::wstring& title, in
 		MessageBox(hWnd, L"Failed to initialize mesh manager", L"Engine Error", MB_OK | MB_ICONERROR);
 		return false;
 	}
+	
+	if (!textureManager.Initialize(&renderer))
+	{
+		MessageBox(hWnd, L"Failed to initialize texture manager", L"Engine Error", MB_OK | MB_ICONERROR);
+		return false;
+	}
 
 	if (!sceneManager.Initialize(g_pApplication))
 	{

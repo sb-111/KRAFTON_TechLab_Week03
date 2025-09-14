@@ -39,7 +39,7 @@ void UGizmoComponent::Draw(URenderer& renderer)
 	}
 
 	UpdateConstantBuffer(renderer);
-	renderer.DrawMesh(mesh);
+	renderer.DrawMesh(mesh, "Default", "Default", "Default");
 }
 
 void UGizmoComponent::DrawOnTop(URenderer& renderer)

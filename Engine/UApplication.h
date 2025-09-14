@@ -5,6 +5,7 @@
 #include "UGUI.h"
 #include "UTimeManager.h"
 #include "UMeshManager.h"
+#include "UTextureManager.h"
 #include "URaycastManager.h"
 #include "USceneManager.h"
 #include "UGizmoManager.h"
@@ -19,6 +20,7 @@ private:
 	UGUI gui;
 	UTimeManager timeManager;
 	UMeshManager meshManager;
+	UTextureManager textureManager;
 	USceneManager sceneManager;
 	URaycastManager raycastManager;
 
@@ -55,6 +57,7 @@ public:
 	// System access
 	URenderer& GetRenderer() { return renderer; }
 	UMeshManager& GetMeshManager() { return meshManager; }
+	UTextureManager& GetTextureManager() { return textureManager; }
 	USceneManager& GetSceneManager() { return sceneManager; }
 	UInputManager& GetInputManager() { return inputManager; }
 	UGUI& GetGUI() { return gui; }

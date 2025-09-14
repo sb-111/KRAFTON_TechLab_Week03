@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "stdafx.h"
 #include "UMesh.h"
+#include "UFont.h"
 #include "USceneComponent.h"
 #include "Vector.h"
 #include "UClass.h"
@@ -13,6 +14,7 @@ class UPrimitiveComponent : public USceneComponent
 	DECLARE_UCLASS(UPrimitiveComponent, USceneComponent)
 protected:
 	UMesh* mesh;
+	//UTexture* Texture;
 	FVector4 Color = { 1, 1, 1, 1 };
 public:
 	UPrimitiveComponent(FVector loc = { 0,0,0 }, FVector rot = { 0,0,0 }, FVector scl = { 1,1,1 })

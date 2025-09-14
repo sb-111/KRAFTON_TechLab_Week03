@@ -9,7 +9,7 @@ extern TArray<uint32> plane_indices;
 extern TArray<FVertexPosColor> sphere_vertices;
 extern TArray<uint32> sphere_indices;
 
-extern TArray< FVertexPosColor> quad_vertices;
+extern TArray<FVertexPosTexCoord> quad_vertices;
 extern TArray<uint32> quad_indices;
 
 ////////////////////////////////////////////////////////////////////////////////////////

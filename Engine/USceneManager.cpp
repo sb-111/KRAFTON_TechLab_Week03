@@ -18,6 +18,7 @@ bool USceneManager::Initialize(UApplication* _application)
 	currentScene->Initialize(
 		&application->GetRenderer(),
 		&application->GetMeshManager(),
+		&application->GetTextureManager(),
 		&application->GetInputManager());
 	return true;
 }
@@ -39,6 +40,7 @@ void USceneManager::SetScene(UScene* scene)
 	currentScene->Initialize(
 		&application->GetRenderer(),
 		&application->GetMeshManager(),
+		&application->GetTextureManager(),
 		&application->GetInputManager());
 
 	application->OnSceneChange();

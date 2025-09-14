@@ -19,13 +19,29 @@ UMesh* UMeshManager::CreateMeshInternal(const TArray<FVertexPosColor>& vertices,
 	UMesh* mesh = new UMesh(convertedVertices, indices, primitiveType);
 	return mesh;
 }
+UMesh* UMeshManager::CreateMeshInternal(const TArray<FVertexPosTexCoord>& vertices, const TArray<uint32>& indices, D3D_PRIMITIVE_TOPOLOGY primitiveType)
+{
+	UMesh* mesh = new UMesh(vertices, indices, primitiveType);
+	return mesh;
+}
 
-// 생성자
+// 생성자: 필요한 UMesh를 생성하여 보관합니다.
 UMeshManager::UMeshManager()
 {
 	meshes["Sphere"] = CreateMeshInternal(sphere_vertices, sphere_indices);
 	meshes["Plane"] = CreateMeshInternal(plane_vertices, plane_indices);
+	// Plane Mesh의 Vertex 데이터에만 UV 정보를 추가합니다.
+	// TODO: 나중에는 Mesh 생성 시 정점배열에 자동으로 UV 좌표를 추가하도록 하면 좋을 것 같습니다.
+	//UMesh* planeMesh = meshes["Plane"];
+	//if (planeMesh)
+	//{
+	//	planeMesh->Vertices[0].u = 0.0f; planeMesh->Vertices[0].v = 0.0f;
+	//	planeMesh->Vertices[1].u = 1.0f; planeMesh->Vertices[1].v = 0.0f;
+	//	planeMesh->Vertices[2].u = 0.0f; planeMesh->Vertices[2].v = 1.0f;
+	//	planeMesh->Vertices[3].u = 1.0f; planeMesh->Vertices[3].v = 1.0f;
+	//}
 	meshes["Cube"] = CreateMeshInternal(cube_vertices, cube_indices);
+	meshes["Quad"] = CreateMeshInternal(quad_vertices, quad_indices);
 	meshes["GizmoGrid"] = CreateMeshInternal(GridGenerator::CreateGridVertices(1, 100), D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 	meshes["GizmoArrow"] = CreateMeshInternal(gizmo_arrow_vertices);
 	meshes["GizmoRotationHandle"] = CreateMeshInternal(GridGenerator::CreateRotationHandleVertices());

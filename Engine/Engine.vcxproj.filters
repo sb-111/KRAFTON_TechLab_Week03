@@ -46,7 +46,7 @@
     <Filter Include="Utils\PCH">
       <UniqueIdentifier>{48e8ced0-0377-42e8-bc6f-fd2d07d3474f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Engine\Core\Texture">
+    <Filter Include="Engine\Core\Font">
       <UniqueIdentifier>{c4b527d2-6fe9-4326-a954-88aba4220b51}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -181,8 +181,14 @@
     <ClCompile Include="VerticesInfo.cpp">
       <Filter>Utils</Filter>
     </ClCompile>
-    <ClCompile Include="UTexture.cpp">
-      <Filter>Engine\Core\Texture</Filter>
+    <ClCompile Include="UFont.cpp">
+      <Filter>Engine\Core\Font</Filter>
+    </ClCompile>
+    <ClCompile Include="UTextureManager.cpp">
+      <Filter>Engine\Subsystem</Filter>
+    </ClCompile>
+    <ClCompile Include="UFontQuadComponent.cpp">
+      <Filter>Engine\Core\Font</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -336,8 +342,14 @@
     <ClInclude Include="TArray.h">
       <Filter>Utils</Filter>
     </ClInclude>
-    <ClInclude Include="UTexture.h">
-      <Filter>Engine\Core\Texture</Filter>
+    <ClInclude Include="UFont.h">
+      <Filter>Engine\Core\Font</Filter>
+    </ClInclude>
+    <ClInclude Include="UTextureManager.h">
+      <Filter>Engine\Subsystem</Filter>
+    </ClInclude>
+    <ClInclude Include="UFontQuadComponent.h">
+      <Filter>Engine\Core\Font</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -347,5 +359,13 @@
     <None Include="ShaderW0.vs">
       <Filter>Shader</Filter>
     </None>
+    <None Include="ShaderFont.ps">
+      <Filter>Shader</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="ShaderFont.vs">
+      <Filter>Shader</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

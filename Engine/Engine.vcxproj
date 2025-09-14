@@ -212,6 +212,7 @@
     <ClCompile Include="UCubeComp.cpp" />
     <ClCompile Include="UDefaultScene.cpp" />
     <ClCompile Include="UEngineSubsystem.cpp" />
+    <ClCompile Include="UFontQuadComponent.cpp" />
     <ClCompile Include="UGizmoArrowComp.cpp" />
     <ClCompile Include="UGizmoComponent.cpp" />
     <ClCompile Include="UGizmoGridComp.cpp" />
@@ -231,7 +232,8 @@
     <ClCompile Include="UScene.cpp" />
     <ClCompile Include="USceneComponent.cpp" />
     <ClCompile Include="USphereComp.cpp" />
-    <ClCompile Include="UTexture.cpp" />
+    <ClCompile Include="UFont.cpp" />
+    <ClCompile Include="UTextureManager.cpp" />
     <ClCompile Include="UTimeManager.cpp" />
     <ClCompile Include="UGUI.cpp" />
     <ClCompile Include="UInputManager.cpp" />
@@ -265,6 +267,7 @@
     <ClInclude Include="UCubeComp.h" />
     <ClInclude Include="UDefaultScene.h" />
     <ClInclude Include="UEngineSubsystem.h" />
+    <ClInclude Include="UFontQuadComponent.h" />
     <ClInclude Include="UGizmoArrowComp.h" />
     <ClInclude Include="UGizmoComponent.h" />
     <ClInclude Include="UGizmoGridComp.h" />
@@ -284,7 +287,8 @@
     <ClInclude Include="UScene.h" />
     <ClInclude Include="USceneComponent.h" />
     <ClInclude Include="USphereComp.h" />
-    <ClInclude Include="UTexture.h" />
+    <ClInclude Include="UFont.h" />
+    <ClInclude Include="UTextureManager.h" />
     <ClInclude Include="UTimeManager.h" />
     <ClInclude Include="UGUI.h" />
     <ClInclude Include="UInputManager.h" />
@@ -295,6 +299,7 @@
     <ClInclude Include="VerticesInfo.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="ShaderFont.ps" />
     <None Include="ShaderW0.ps">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
@@ -307,6 +312,14 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="ShaderFont.vs">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

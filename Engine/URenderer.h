@@ -3,7 +3,11 @@
 #include "UMesh.h"
 #include "Matrix.h"
 #include "UEngineSubsystem.h"
-
+//enum class EPixelShaderType
+//{
+//	NON_TEXTURE, // 텍스처 안사용하는 PS
+//	TEXTURE		// 텍스처 사용하는 PS
+//};
 // URenderer.h or cpp 상단
 struct CBTransform
 {
@@ -27,10 +31,15 @@ private:
 	ID3D11RasterizerState* rasterizerState;
 
 	// Shader objects
-	ID3D11VertexShader* vertexShader;
-	ID3D11PixelShader* pixelShader;
-	ID3D11PixelShader* texturePixelShader;
-	ID3D11InputLayout* inputLayout;
+	//ID3D11VertexShader* vertexShader;
+	//ID3D11PixelShader* pixelShader;
+	//ID3D11PixelShader* texturePixelShader; 
+	//ID3D11InputLayout* inputLayout;
+	
+	// 셰이더 여러개 써야됨 -> DrawMesh에서 교체
+	TMap<FString, ID3D11InputLayout*> InputLayouts;
+	TMap<FString, ID3D11PixelShader*> PixelShaders;
+	TMap<FString, ID3D11VertexShader*> VertexShaders;
 
 	// Constant buffer
 	ID3D11Buffer* constantBuffer;
@@ -84,7 +93,7 @@ public:
 	// Drawing operations
 	void DrawIndexed(UINT indexCount, UINT startIndexLocation = 0, INT baseVertexLocation = 0);
 	void Draw(UINT vertexCount, UINT startVertexLocation = 0);
-	void DrawMesh(UMesh* mesh);
+	void DrawMesh(UMesh* mesh, const FString& layoutKey, const FString& vsKey, const FString& psKey); // 변경
 	void DrawMeshOnTop(UMesh* mesh);
 
 	// Resource binding
@@ -92,6 +101,11 @@ public:
 	void SetIndexBuffer(ID3D11Buffer* buffer, DXGI_FORMAT format = DXGI_FORMAT_R32_UINT);
 	void SetConstantBuffer(ID3D11Buffer* buffer, UINT slot = 0);
 	void SetTexture(ID3D11ShaderResourceView* srv, UINT slot = 0);
+
+	ID3D11VertexShader* GetVertexShader(const FString& name);
+	ID3D11PixelShader* GetPixelShader(const FString& name);
+	ID3D11InputLayout* GetInputLayout(const FString& name);
+
 
 	// Constant buffer updates
 	bool UpdateConstantBuffer(const void* data, size_t sizeInBytes);

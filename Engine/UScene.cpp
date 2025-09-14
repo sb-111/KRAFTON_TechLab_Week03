@@ -26,9 +26,10 @@ UScene::~UScene()
 	delete camera;
 }
 
-bool UScene::Initialize(URenderer* r, UMeshManager* mm, UInputManager* im)
+bool UScene::Initialize(URenderer* r, UMeshManager* mm, UTextureManager* tm, UInputManager* im)
 {
 	renderer = r;
+	textureManager = tm;
 	meshManager = mm;
 	inputManager = im;
 
